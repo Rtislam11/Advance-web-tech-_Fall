@@ -66,9 +66,9 @@ export default function RegisterPage() {
     }
 
     if (course.enrolled >= MAX_SEATS) {
-      setMessage("Sorry, this course is full.");
-      return;
-    }
+  setMessage(`${course.name} is full. Please choose another course.`);
+  return;
+}
 
     const missingPrerequisites = course.prereq.filter(
       (prerequisite) => !student.completed.includes(prerequisite)
@@ -82,9 +82,11 @@ export default function RegisterPage() {
     }
 
     if (totalCredits + course.credits > MAX_CREDITS) {
-      setMessage(`You cannot exceed ${MAX_CREDITS} credits.`);
-      return;
-    }
+  setMessage(
+    `Adding ${course.name} would exceed the ${MAX_CREDITS}-credit limit.`
+  );
+  return;
+}
 
     setSelectedCourses([...selectedCourses, code]);
     setMessage(`${course.name} added successfully!`);
