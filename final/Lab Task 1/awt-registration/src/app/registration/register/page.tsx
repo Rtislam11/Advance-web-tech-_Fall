@@ -1,0 +1,190 @@
+
+"use client";
+
+import { useState, useEffect } from "react";
+import {
+  initialCourses,
+  student,
+  MAX_CREDITS,
+  MAX_SEATS,
+} from "../data";
+
+export default function RegisterPage() {
+  const [selectedCourses, setSelectedCourses] = useState<string[]>([]);
+  const [message, setMessage] = useState("");
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    const savedCourses = localStorage.getItem("aiub-selected-courses");
+
+    if (savedCourses) {
+      try {
+        const parsedCourses = JSON.parse(savedCourses);
+
+        if (Array.isArray(parsedCourses)) {
+          setSelectedCourses(
+            parsedCourses.filter(
+              (code) =>
+                typeof code === "string" &&
+                initialCourses.some((course) => course.code === code)
+            )
+          );
+        }
+      } catch {
+        localStorage.removeItem("aiub-selected-courses");
+      }
+    }
+
+    setIsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+
+    localStorage.setItem(
+      "aiub-selected-courses",
+      JSON.stringify(selectedCourses)
+    );
+  }, [selectedCourses, isLoaded]);
+  const selectedDetails = initialCourses.filter((course) =>
+    selectedCourses.includes(course.code)
+  );
+
+  const totalCredits = selectedDetails.reduce(
+    (total, course) => total + course.credits,
+    0
+  );
+
+  function addCourse(code: string) {
+    const course = initialCourses.find((item) => item.code === code);
+
+    if (!course) return;
+
+    if (selectedCourses.includes(code)) {
+      setMessage("This course is already selected.");
+      return;
+    }
+
+    if (course.enrolled >= MAX_SEATS) {
+      setMessage("Sorry, this course is full.");
+      return;
+    }
+
+    const missingPrerequisites = course.prereq.filter(
+      (prerequisite) => !student.completed.includes(prerequisite)
+    );
+
+    if (missingPrerequisites.length > 0) {
+      setMessage(
+        `Complete these prerequisites first: ${missingPrerequisites.join(", ")}`
+      );
+      return;
+    }
+
+    if (totalCredits + course.credits > MAX_CREDITS) {
+      setMessage(`You cannot exceed ${MAX_CREDITS} credits.`);
+      return;
+    }
+
+    setSelectedCourses([...selectedCourses, code]);
+    setMessage(`${course.name} added successfully!`);
+  }
+
+  function removeCourse(code: string) {
+    setSelectedCourses(
+      selectedCourses.filter((item) => item !== code)
+    );
+    setMessage("Course removed successfully.");
+  }
+
+  return (
+    <main className="page-container">
+      <h1>Course Registration</h1>
+      <p>Select your courses for the current semester.</p>
+
+      <section className="registration-summary">
+        <h2>Student: {student.name}</h2>
+        <p>Student ID: {student.id}</p>
+        <p>
+          Selected Credits: <strong>{totalCredits}/{MAX_CREDITS}</strong>
+        </p>
+        <p>Selected Courses: {selectedCourses.length}</p>
+      </section>
+
+      {message && (
+        <p className="registration-message">{message}</p>
+      )}
+
+      <h2>Available Courses</h2>
+
+      <div className="course-grid">
+        {initialCourses.map((course) => {
+          const alreadySelected = selectedCourses.includes(course.code);
+          const full = course.enrolled >= MAX_SEATS;
+
+          return (
+            <article className="course-card" key={course.code}>
+              <h3>{course.name}</h3>
+              <p><strong>Code:</strong> {course.code}</p>
+              <p><strong>Credits:</strong> {course.credits}</p>
+              <p>
+                <strong>Prerequisites:</strong>{" "}
+                {course.prereq.length
+                  ? course.prereq.join(", ")
+                  : "None"}
+              </p>
+              <p>
+                <strong>Seats:</strong> {course.enrolled}/{MAX_SEATS}
+              </p>
+
+              <button
+                className="register-button"
+                onClick={() => addCourse(course.code)}
+                disabled={full || alreadySelected}
+              >
+                {full
+                  ? "Course Full"
+                  : alreadySelected
+                    ? "Selected"
+                    : "Add Course"}
+              </button>
+            </article>
+          );
+        })}
+      </div>
+
+      <section className="selected-courses">
+        <h2>My Selected Courses</h2>
+
+        {selectedDetails.length === 0 ? (
+          <p>No courses selected yet.</p>
+        ) : (
+          selectedDetails.map((course) => (
+            <div className="selected-course" key={course.code}>
+              <span>
+                {course.code} — {course.name} ({course.credits} credits)
+              </span>
+
+              <button onClick={() => removeCourse(course.code)}>
+                Remove
+              </button>
+            </div>
+          ))
+        )}
+
+        <h3>Total Credits: {totalCredits}/{MAX_CREDITS}</h3>
+        <button
+  className="register-button"
+  disabled={selectedCourses.length === 0}
+  onClick={() => {
+    setMessage(
+      `Registration successful! ${selectedCourses.length} courses submitted with ${totalCredits} credits.`
+    );
+  }}
+>
+  Confirm Registration
+</button>
+      </section>
+    </main>
+  );
+}
