@@ -93,11 +93,18 @@ export default function RegisterPage() {
   }
 
   function removeCourse(code: string) {
-    setSelectedCourses(
-      selectedCourses.filter((item) => item !== code)
-    );
-    setMessage("Course removed successfully.");
-  }
+  const course = initialCourses.find((item) => item.code === code);
+
+  setSelectedCourses(
+    selectedCourses.filter((item) => item !== code)
+  );
+
+  setMessage(
+    course
+      ? `${course.name} has been removed from your selection.`
+      : "Course removed successfully."
+  );
+}
 
   return (
     <main className="page-container">
