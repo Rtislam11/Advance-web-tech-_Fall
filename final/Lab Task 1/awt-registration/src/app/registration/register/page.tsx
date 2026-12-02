@@ -17,6 +17,7 @@ type RegistrationReceipt = {
 };
 export default function RegisterPage() {
   const [selectedCourses, setSelectedCourses] = useState<string[]>([]);
+  const [courses, setCourses] = useState(initialCourses);
   const [message, setMessage] = useState("");
   const [isLoaded, setIsLoaded] = useState(false);
   const [receipt, setReceipt] = useState<RegistrationReceipt | null>(null);
@@ -58,7 +59,7 @@ export default function RegisterPage() {
       JSON.stringify(selectedCourses)
     );
   }, [selectedCourses, isLoaded]);
-  const selectedDetails = initialCourses.filter((course) =>
+  const selectedDetails = courses.filter((course) =>
     selectedCourses.includes(course.code)
   );
 
@@ -68,52 +69,72 @@ export default function RegisterPage() {
   );
 
   function addCourse(code: string) {
-    const course = initialCourses.find((item) => item.code === code);
+    const course = courses.find((item) => item.code === code);
 
     if (!course) return;
 
-    if (selectedCourses.includes(code)) {
-      setMessage("This course is already selected.");
-      return;
-    }
-
-    if (course.enrolled >= MAX_SEATS) {
-  setMessage(`${course.name} is full. Please choose another course.`);
+if (selectedCourses.includes(code)) {
+  setMessage(`You have already taken ${course.name}.`);
   return;
 }
 
-    const missingPrerequisites = course.prereq.filter(
-      (prerequisite) => !student.completed.includes(prerequisite)
-    );
+const missingPrerequisites = course.prereq.filter(
+  (prerequisite) => !student.completed.includes(prerequisite)
+);
 
-    if (missingPrerequisites.length > 0) {
-      setMessage(
-        `Complete these prerequisites first: ${missingPrerequisites.join(", ")}`
-      );
-      return;
-    }
-
-    if (totalCredits + course.credits > MAX_CREDITS) {
+if (missingPrerequisites.length > 0) {
   setMessage(
-    `Adding ${course.name} would exceed the ${MAX_CREDITS}-credit limit.`
+    `Cannot take ${course.name}. Prerequisite not completed: ${missingPrerequisites.join(", ")}.`
+  );
+  return;
+}
+
+if (course.enrolled >= MAX_SEATS) {
+  setMessage(`${course.name} is FULL (${MAX_SEATS}/${MAX_SEATS}).`);
+  return;
+}
+
+if (totalCredits + course.credits > MAX_CREDITS) {
+  setMessage(
+    `Cannot take ${course.name}. Credit limit is ${MAX_CREDITS} (you have ${totalCredits} cr).`
   );
   return;
 }
 
     setSelectedCourses([...selectedCourses, code]);
-    setMessage(`${course.name} added successfully!`);
+
+setCourses(
+  courses.map((item) =>
+    item.code === code
+      ? { ...item, enrolled: item.enrolled + 1 }
+      : item
+  )
+);
+
+setMessage(`${course.name} registered successfully.`);
   }
 
   function removeCourse(code: string) {
-  const course = initialCourses.find((item) => item.code === code);
+  const course = courses.find((item) => item.code === code);
 
   setSelectedCourses(
     selectedCourses.filter((item) => item !== code)
   );
 
+  setCourses(
+    courses.map((item) =>
+      item.code === code
+        ? { ...item, enrolled: Math.max(0, item.enrolled - 1) }
+        : item
+    )
+  );
+
+  setReceipt(null);
+  localStorage.removeItem("aiub-registration-receipt");
+
   setMessage(
     course
-      ? `${course.name} has been removed from your selection.`
+      ? `${course.name} dropped successfully.`
       : "Course removed successfully."
   );
 }
@@ -157,19 +178,27 @@ function confirmRegistration() {
         <p>
   Registration Status:{" "}
   <strong>
-    {selectedCourses.length > 0 ? "In Progress" : "Not Started"}
+    {receipt
+  ? "Confirmed"
+  : selectedCourses.length > 0
+    ? "In Progress"
+    : "Not Started"}
   </strong>
 </p>
       </section>
 
       {message && (
-        <p className="registration-message">{message}</p>
-      )}
+  <p className={`registration-message ${
+    message.includes("successfully") ? "success-message" : "error-message"
+  }`}>
+    {message}
+  </p>
+)}
 
       <h2>Available Courses</h2>
 
       <div className="course-grid">
-        {initialCourses.map((course) => {
+        {courses.map((course) => {
           const alreadySelected = selectedCourses.includes(course.code);
           const full = course.enrolled >= MAX_SEATS;
 
@@ -187,6 +216,10 @@ function confirmRegistration() {
               <p>
                 <strong>Seats:</strong> {course.enrolled}/{MAX_SEATS}
               </p>
+              <p>
+  <strong>Status:</strong>{" "}
+  {full ? "FULL" : `${MAX_SEATS - course.enrolled} seats left`}
+</p>
 
               <button
                 className="register-button"
@@ -210,9 +243,19 @@ function confirmRegistration() {
   className="register-button"
   disabled={selectedCourses.length === 0}
   onClick={() => {
-    setSelectedCourses([]);
-    setMessage("All selected courses have been removed.");
-  }}
+  setCourses(
+    courses.map((course) =>
+      selectedCourses.includes(course.code)
+        ? { ...course, enrolled: Math.max(0, course.enrolled - 1) }
+        : course
+    )
+  );
+
+  setSelectedCourses([]);
+  setReceipt(null);
+  localStorage.removeItem("aiub-registration-receipt");
+  setMessage("All selected courses have been dropped.");
+}}
 >
   Clear All Courses
 </button>
@@ -236,11 +279,7 @@ function confirmRegistration() {
         <button
   className="register-button"
   disabled={!isLoaded || selectedCourses.length === 0}
-  onClick={() => {
-    setMessage(
-      `Registration successful! ${selectedCourses.length} courses submitted with ${totalCredits} credits.`
-    );
-  }}
+  onClick={confirmRegistration}
 >
   Confirm Registration
 </button>

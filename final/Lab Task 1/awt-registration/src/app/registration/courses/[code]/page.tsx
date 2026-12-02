@@ -3,15 +3,15 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { initialCourses, MAX_SEATS } from "../../data";
+import { initialCourses, student,MAX_SEATS } from "../../data";
 
 export default function CourseDetailsPage() {
   const params = useParams();
   const code = decodeURIComponent(params.code as string);
 
   const course = initialCourses.find(
-    (item) => item.code === code
-  );
+  (item) => item.code.replace(" ", "-") === code
+);
 
   if (!course) {
     return (
@@ -21,7 +21,11 @@ export default function CourseDetailsPage() {
       </main>
     );
   }
+ const missingPrerequisites = course.prereq.filter(
+  (prerequisite) => !student.completed.includes(prerequisite)
+);
 
+const isEligible = missingPrerequisites.length === 0;
   const availableSeats = MAX_SEATS - course.enrolled;
 
   return (
@@ -44,7 +48,18 @@ export default function CourseDetailsPage() {
         <p className={availableSeats > 0 ? "course-available" : "course-full"}>
           {availableSeats > 0 ? "Seats Available" : "Course Full"}
         </p>
+        <p>
+  <strong>Eligibility:</strong>{" "}
+  <span className={isEligible ? "course-available" : "course-full"}>
+    {isEligible ? "Eligible" : "Not Eligible"}
+  </span>
+</p>
 
+{!isEligible && (
+  <p className="course-full">
+    Missing prerequisite: {missingPrerequisites.join(", ")}
+  </p>
+)}
         <Link
           href="/registration/courses"
           className="back-button"

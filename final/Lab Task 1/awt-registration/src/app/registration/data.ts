@@ -1,7 +1,7 @@
 
 export const student = {
-  id: "23-50001-1",
-  name: "Rahim Ahmed",
+  id: "23-55550-3",
+  name: "MD Rifat Bin Sayed",
   completed: ["CSC 1102", "CSC 1203", "MAT 1102"],
 };
 
