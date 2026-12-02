@@ -122,6 +122,12 @@ export default function RegisterPage() {
           Selected Credits: <strong>{totalCredits}/{MAX_CREDITS}</strong>
         </p>
         <p>Selected Courses: {selectedCourses.length}</p>
+        <p>
+  Registration Status:{" "}
+  <strong>
+    {selectedCourses.length > 0 ? "In Progress" : "Not Started"}
+  </strong>
+</p>
       </section>
 
       {message && (
