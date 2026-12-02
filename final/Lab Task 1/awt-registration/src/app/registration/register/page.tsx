@@ -101,7 +101,11 @@ export default function RegisterPage() {
     <main className="page-container">
       <h1>Course Registration</h1>
       <p>Select your courses for the current semester.</p>
-
+      {!isLoaded && (
+  <p className="registration-message">
+    Loading your saved courses...
+  </p>
+)}
       <section className="registration-summary">
         <h2>Student: {student.name}</h2>
         <p>Student ID: {student.id}</p>
@@ -140,7 +144,7 @@ export default function RegisterPage() {
               <button
                 className="register-button"
                 onClick={() => addCourse(course.code)}
-                disabled={full || alreadySelected}
+                disabled={!isLoaded || full || alreadySelected}
               >
                 {full
                   ? "Course Full"
@@ -175,7 +179,7 @@ export default function RegisterPage() {
         <h3>Total Credits: {totalCredits}/{MAX_CREDITS}</h3>
         <button
   className="register-button"
-  disabled={selectedCourses.length === 0}
+  disabled={!isLoaded || selectedCourses.length === 0}
   onClick={() => {
     setMessage(
       `Registration successful! ${selectedCourses.length} courses submitted with ${totalCredits} credits.`
