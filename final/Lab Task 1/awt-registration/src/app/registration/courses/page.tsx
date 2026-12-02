@@ -1,6 +1,6 @@
 
 "use client";
-
+import Link from "next/link";
 import { useState } from "react";
 import { initialCourses, MAX_SEATS } from "../data";
 
@@ -52,23 +52,27 @@ export default function CoursesPage() {
             const full = course.enrolled >= MAX_SEATS;
 
             return (
-              <article className="course-card" key={course.code}>
-                <h2>{course.name}</h2>
-                <p><strong>Code:</strong> {course.code}</p>
-                <p><strong>Credits:</strong> {course.credits}</p>
-                <p>
-                  <strong>Prerequisites:</strong>{" "}
-                  {course.prereq.length
-                    ? course.prereq.join(", ")
-                    : "None"}
-                </p>
-                <p>
-                  <strong>Enrolled:</strong> {course.enrolled}/{MAX_SEATS}
-                </p>
-                <p className={full ? "course-full" : "course-available"}>
-                  {full ? "Course Full" : "Seats Available"}
-                </p>
-              </article>
+<article className="course-card" key={course.code}>
+  <h2>{course.name}</h2>
+  <p><strong>Code:</strong> {course.code}</p>
+  <p><strong>Credits:</strong> {course.credits}</p>
+  <p>
+    <strong>Prerequisites:</strong>{" "}
+    {course.prereq.length
+      ? course.prereq.join(", ")
+      : "None"}
+  </p>
+  <p>
+    <strong>Enrolled:</strong> {course.enrolled}/{MAX_SEATS}
+  </p>
+  <p className={full ? "course-full" : "course-available"}>
+    {full ? "Course Full" : "Seats Available"}
+  </p>
+
+  <Link href={`/registration/courses/${encodeURIComponent(course.code)}`}>
+    View Course Details →
+  </Link>
+</article>
             );
           })
         ) : (
