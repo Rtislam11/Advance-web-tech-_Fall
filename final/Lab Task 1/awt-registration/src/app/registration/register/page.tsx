@@ -168,7 +168,16 @@ export default function RegisterPage() {
 
       <section className="selected-courses">
         <h2>My Selected Courses</h2>
-
+        <button
+  className="register-button"
+  disabled={selectedCourses.length === 0}
+  onClick={() => {
+    setSelectedCourses([]);
+    setMessage("All selected courses have been removed.");
+  }}
+>
+  Clear All Courses
+</button>
         {selectedDetails.length === 0 ? (
           <p>No courses selected yet.</p>
         ) : (
