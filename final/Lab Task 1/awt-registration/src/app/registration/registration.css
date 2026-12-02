@@ -355,3 +355,19 @@ button:hover {
   margin: 20px 0;
   font-weight: 600;
 }
+.registration-receipt {
+  margin-top: 30px;
+  padding: 25px;
+  border: 2px solid #16a34a;
+  border-radius: 12px;
+  background: #f0fdf4;
+}
+
+.registration-receipt h2 {
+  color: #166534;
+  margin-bottom: 20px;
+}
+
+.registration-receipt p {
+  margin: 10px 0;
+}

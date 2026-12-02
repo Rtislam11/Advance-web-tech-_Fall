@@ -8,15 +8,21 @@ import {
   MAX_CREDITS,
   MAX_SEATS,
 } from "../data";
-
+type RegistrationReceipt = {
+  studentName: string;
+  studentId: string;
+  courses: string[];
+  totalCredits: number;
+  confirmedAt: string;
+};
 export default function RegisterPage() {
   const [selectedCourses, setSelectedCourses] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [isLoaded, setIsLoaded] = useState(false);
-
+  const [receipt, setReceipt] = useState<RegistrationReceipt | null>(null);
   useEffect(() => {
     const savedCourses = localStorage.getItem("aiub-selected-courses");
-
+    const savedReceipt = localStorage.getItem("aiub-registration-receipt");
     if (savedCourses) {
       try {
         const parsedCourses = JSON.parse(savedCourses);
@@ -34,7 +40,13 @@ export default function RegisterPage() {
         localStorage.removeItem("aiub-selected-courses");
       }
     }
-
+    if (savedReceipt) {
+  try {
+    setReceipt(JSON.parse(savedReceipt));
+  } catch {
+    localStorage.removeItem("aiub-registration-receipt");
+  }
+}
     setIsLoaded(true);
   }, []);
 
@@ -104,6 +116,26 @@ export default function RegisterPage() {
       ? `${course.name} has been removed from your selection.`
       : "Course removed successfully."
   );
+}
+function confirmRegistration() {
+  if (selectedCourses.length === 0) return;
+
+  const newReceipt: RegistrationReceipt = {
+    studentName: student.name,
+    studentId: student.id,
+    courses: [...selectedCourses],
+    totalCredits,
+    confirmedAt: new Date().toLocaleString(),
+  };
+
+  setReceipt(newReceipt);
+
+  localStorage.setItem(
+    "aiub-registration-receipt",
+    JSON.stringify(newReceipt)
+  );
+
+  setMessage("Registration confirmed successfully!");
 }
 
   return (
@@ -213,6 +245,35 @@ export default function RegisterPage() {
   Confirm Registration
 </button>
       </section>
+      {receipt && (
+  <section className="selected-courses registration-receipt">
+    <h2>Registration Confirmation Receipt</h2>
+
+    <p><strong>Student Name:</strong> {receipt.studentName}</p>
+    <p><strong>Student ID:</strong> {receipt.studentId}</p>
+    <p><strong>Confirmation Date:</strong> {receipt.confirmedAt}</p>
+
+    <h3>Registered Courses</h3>
+
+    {receipt.courses.map((code) => {
+      const course = initialCourses.find(
+        (item) => item.code === code
+      );
+
+      if (!course) return null;
+
+      return (
+        <div className="selected-course" key={code}>
+          <span>{course.code} — {course.name}</span>
+          <strong>{course.credits} credits</strong>
+        </div>
+      );
+    })}
+
+    <h3>Total Credits: {receipt.totalCredits}</h3>
+    <p>Registration receipt saved successfully.</p>
+  </section>
+)}
     </main>
   );
 }
