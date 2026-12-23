@@ -23,3 +23,45 @@ const stateClass = {
   error: "border-red-500 focus:ring-red-500",
   valid: "border-green-500 focus:ring-blue-500",
 };
+
+export default function FormField({
+  label,
+  name,
+  type = "text",
+  value,
+  placeholder,
+  options,
+  error,
+  touched = false,
+  onChange,
+  onBlur,
+}: Props) {
+  const [showPassword, setShowPassword] = useState(false);
+
+  const isPassword = type === "password";
+  const state = !touched ? "normal" : error ? "error" : "valid";
+  const className = baseClass + " " + stateClass[state];
+
+  return (
+    <div>
+      <label htmlFor={name} className="mb-1 block text-sm font-medium text-gray-700">
+        {label}
+      </label>
+
+      {options ? (
+        <select
+          id={name}
+          name={name}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={onBlur}
+          className={className}
+        >
+          <option value="">Choose one</option>
+          {options.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+        
