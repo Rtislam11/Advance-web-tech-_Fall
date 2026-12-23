@@ -122,3 +122,32 @@ export default function TransportPage() {
             <FormField label="Mobile" type="tel" placeholder="017XXXXXXXX" {...fieldProps("mobile")} />
             <FormField label="Route" options={ROUTES} {...fieldProps("route")} />
             <FormField label="Months" type="number" placeholder="1 to 6" {...fieldProps("months")} />
+            
+            <fieldset className="md:col-span-2" onBlur={() => handleBlur("slot")}>
+              <legend className="mb-1 text-sm font-medium text-gray-700">Pickup Slot</legend>
+              <div
+                className={
+                  !touched.slot
+                    ? "flex flex-wrap gap-4 rounded-lg border border-gray-300 px-3 py-2"
+                    : errors.slot
+                      ? "flex flex-wrap gap-4 rounded-lg border border-red-500 px-3 py-2"
+                      : "flex flex-wrap gap-4 rounded-lg border border-green-500 px-3 py-2"
+                }
+              >
+                {SLOTS.map((slot) => (
+                  <label key={slot} className="flex items-center gap-2 text-gray-900">
+                    <input
+                      type="radio"
+                      name="slot"
+                      value={slot}
+                      checked={values.slot === slot}
+                      onChange={() => handleChange("slot", slot)}
+                    />
+                    {slot}
+                  </label>
+                ))}
+              </div>
+              {touched.slot && errors.slot && (
+                <p className="mt-1 text-sm text-red-600">{errors.slot}</p>
+              )}
+            </fieldset>
