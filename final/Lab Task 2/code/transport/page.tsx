@@ -53,3 +53,72 @@ export default function TransportPage() {
   const errorCount = (Object.keys(errors) as FieldName[]).filter(
     (name) => touched[name]
   ).length;
+  
+  function handleChange(name: FieldName, value: string | boolean) {
+    setValues((prev) => ({ ...prev, [name]: value }));
+  }
+
+  function handleBlur(name: FieldName) {
+    setTouched((prev) => ({ ...prev, [name]: true }));
+  }
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setTouched(allTouched);
+    if (Object.keys(validate(values)).length > 0) return;
+
+    const newPass: PassDetails = {
+      fullName: values.fullName.trim(),
+      studentId: values.studentId,
+      route: values.route,
+      slot: values.slot,
+      months: Number(values.months),
+    };
+    setPass(newPass);
+    // The password is never saved.
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(newPass));
+  }
+
+  function handleReset() {
+    setValues(emptyValues);
+    setTouched({});
+    setPass(null);
+    localStorage.removeItem(STORAGE_KEY);
+  }
+
+ 
+  function fieldProps(name: Exclude<FieldName, "terms">) {
+    return {
+      name,
+      value: values[name],
+      error: errors[name],
+      touched: touched[name],
+      onChange: (value: string) => handleChange(name, value),
+      onBlur: () => handleBlur(name),
+    };
+  }
+  
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-gray-100 p-4">
+      {pass ? (
+        <PassCard pass={pass} onReset={handleReset} />
+      ) : (
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="w-full max-w-3xl rounded-xl bg-white p-6 shadow-md"
+        >
+          <h1 className="mb-6 text-2xl font-bold text-gray-900">AIUB Transport Pass</h1>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <FormField label="Full Name" {...fieldProps("fullName")} />
+            <FormField label="Student ID" placeholder="23-51234-1" {...fieldProps("studentId")} />
+            <FormField
+              label="AIUB Email"
+              type="email"
+              placeholder="name@student.aiub.edu"
+              {...fieldProps("email")}
+            />
+            <FormField label="Mobile" type="tel" placeholder="017XXXXXXXX" {...fieldProps("mobile")} />
+            <FormField label="Route" options={ROUTES} {...fieldProps("route")} />
+            <FormField label="Months" type="number" placeholder="1 to 6" {...fieldProps("months")} />
