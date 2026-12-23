@@ -151,3 +151,45 @@ export default function TransportPage() {
                 <p className="mt-1 text-sm text-red-600">{errors.slot}</p>
               )}
             </fieldset>
+            
+            <div>
+              <FormField label="Password" type="password" {...fieldProps("password")} />
+              <StrengthMeter password={values.password} />
+            </div>
+            <FormField label="Confirm Password" type="password" {...fieldProps("confirmPassword")} />
+
+            <div className="md:col-span-2">
+              <label className="flex items-center gap-2 text-gray-900">
+                <input
+                  type="checkbox"
+                  name="terms"
+                  checked={values.terms}
+                  onChange={(e) => handleChange("terms", e.target.checked)}
+                  onBlur={() => handleBlur("terms")}
+                />
+                I accept the transport rules
+              </label>
+              {touched.terms && errors.terms && (
+                <p className="mt-1 text-sm text-red-600">{errors.terms}</p>
+              )}
+            </div>
+          </div>
+
+          {errorCount > 0 && (
+            <p className="mt-4 text-sm text-red-600">
+              {errorCount} {errorCount === 1 ? "field needs" : "fields need"} attention
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={!isValid}
+            className="mt-4 w-full cursor-pointer rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400"
+          >
+            Apply
+          </button>
+        </form>
+      )}
+    </main>
+  );
+}
