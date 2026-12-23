@@ -63,5 +63,33 @@ export default function FormField({
               {option}
             </option>
           ))}
-        </select>
+        </select>      ) : (
+        <div className="relative">
+          <input
+            id={name}
+            name={name}
+            type={isPassword && showPassword ? "text" : type}
+            value={value}
+            placeholder={placeholder}
+            onChange={(e) => onChange(e.target.value)}
+            onBlur={onBlur}
+            className={isPassword ? className + " pr-11" : className}
+          />
+          {isPassword && (
+            <button
+              type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute inset-y-0 right-0 cursor-pointer px-3"
+            >
+              {showPassword ? "🙈" : "👁️"}
+            </button>
+          )}
+        </div>
+      )}
+
+      {touched && error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+    </div>
+  );
+}
         
