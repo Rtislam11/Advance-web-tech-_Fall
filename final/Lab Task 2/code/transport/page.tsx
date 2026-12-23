@@ -33,3 +33,23 @@ const allTouched: Record<FieldName, boolean> = {
   confirmPassword: true,
   terms: true,
 };
+
+export default function TransportPage() {
+  const [values, setValues] = useState<FormValues>(emptyValues);
+  const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>({});
+  const [pass, setPass] = useState<PassDetails | null>(null);
+
+ 
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) setPass(JSON.parse(saved));
+  }, []);
+
+  
+  const errors = validate(values);
+  const isValid = Object.keys(errors).length === 0;
+
+  
+  const errorCount = (Object.keys(errors) as FieldName[]).filter(
+    (name) => touched[name]
+  ).length;
