@@ -34,3 +34,18 @@ export default function PassCard({ pass, onReset }: Props) {
           </div>
         ))}
       </dl>
+      
+      <p className="mt-4 border-t border-gray-200 pt-4 text-xl font-bold text-gray-900">
+        Total fee: {pass.months * FEE_PER_MONTH} Tk
+      </p>
+
+      <button
+        type="button"
+        onClick={onReset}
+        className="mt-6 w-full cursor-pointer rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700"
+      >
+        Apply again
+      </button>
+    </div>
+  );
+}
